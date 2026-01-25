@@ -1,0 +1,151 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                4
+              ],
+              "triggerAtHour": 12,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "770205b0-3a6e-4b48-a14e-ef9f4aad5dfc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "# Automated Grocery List\n\n## Sends a list of groceries for the following week every Thursday at Noon.",
+        "width": 544,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -208
+      ],
+      "id": "7578207d-92a0-4f8a-b5c8-ad91c2cda7b1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const foods = {\n  proteins: [\n    { item: 'Chicken Thighs', weight: 5 },\n    { item: 'Ground Turkey', weight: 5 },\n    { item: 'Ground Chicken', weight: 3 },\n    { item: 'Ground Beef (90%+ lean)', weight: 2 },\n  ],\n  minor_proteins: [\n    { item: 'Lunch Meat', weight: 2 },\n    { item: 'Eggs', weight: 5 },\n    { item: 'Tuna Packets', weight: 5 },\n    { item: 'Canned Salmon', weight: 2 },\n  ],\n  carbs: [\n    {item: \"Sourdough Bread\", weight: 5},\n    {item: \"Tortillas\", weight: 4},\n    {item: \"Quinoa\", weight: 3},\n    {item: \"Brown Rice\", weight: 3},\n    {item: \"Sweet Potatoes\", weight: 3},\n    {item: \"Potatoes\", weight: 1},\n    {item: \"Pasta\", weight: 2},\n  ],\n\n  breakfast_carbs: [\n    {item: \"Granola\", weight: 5},\n    {item: \"Sorghum\", weight: 3},\n    {item: \"Almond Milk\", weight: 2},\n    {item: \"Oat Milk\", weight: 2}\n  ],\n  \n  fruits: [\n    {item: \"Watermelon\", weight: 2},\n    {item: \"Cucumber\", weight: 1},\n    {item: \"Blueberries\", weight: 3},\n    {item: \"Strawberries\", weight: 2},\n    {item: \"Clementines\", weight: 4},\n    {item: \"Grapes\", weight: 3},\n    {item: \"Apples\", weight: 1},\n    {item: \"Bananas\", weight: 2},\n    {item: \"Pineapple\", weight: 3},\n    {item: \"Nectarines\", weight: 3},\n    {item: \"Grapefruits\", weight: 5}\n  ],\n  vegetables: [\n    { item: 'Carrots', weight: 5 },\n    { item: 'Beetroot', weight: 5 },\n    { item: 'Onions', weight: 3 },\n    { item: 'Broccoli', weight: 2 },\n    { item: 'Spinach', weight: 2 },\n    { item: 'Kale', weight: 2 },\n    { item: 'Brussels sprouts', weight: 2 },\n    { item: 'Cauliflower', weight: 2 },\n    { item: 'Asparagus', weight: 2 },\n    { item: 'Bell peppers', weight: 3 },\n    { item: 'Zucchini', weight: 2 },\n    { item: 'Mushrooms', weight: 2 },\n    { item: 'Green beans', weight: 2 },\n    { item: 'Garlic', weight: 3 },\n    { item: 'Celery', weight: 1 },\n    { item: 'Eggplant', weight: 1 },\n    { item: 'Tomatoes', weight: 2 }\n  ], \n  cooking_fats: [\n    {item: 'Olive Oil', weight: 5},\n    {item: 'Coconut Oil', weight: 5},\n  ],\n\n  edible_fats: [\n    {item: 'Almond Butter', weight: 3},\n    {item: 'Cashew Butter', weight: 2},\n    {item: 'Peanut Butter', weight: 4},\n    {item: 'Oat Butter', weight: 4},\n    {item: 'Avocados', weight: 2},\n  ],\n  \n  seasonings: [\n    {item: \"Garlic Powder\", weight: 5},\n    {item: \"Onion Powder\", weight: 5},\n    {item: \"Black Pepper\", weight: 5},\n    {item: \"Ginger Powder\", weight: 3},\n    {item: \"Tumeric\", weight: 2},\n    {item: \"Curry Powder\", weight: 2},\n    {item: \"Lemon Pepper\", weight: 2},\n    {item: \"Mrs.Dash\", weight: 2}\n    \n  ]\n};\n\nconst mealTemplate = {\n    name: \"This week's recipe.\",\n    recipe: (p, c, v, f) => `${p} with ${c}, ${v[0]}, ${v[1]}, finished with ${f} on top.`\n  };\n\nfunction getRandom(arr, count = 1) {\n  // Handle weighted arrays\n  if (arr.length > 0 && typeof arr[0] === 'object' && arr[0].weight !== undefined) {\n    return getWeightedRandom(arr, count);\n  }\n  \n  // Regular random selection\n  const shuffled = [...arr].sort(() => Math.random() - 0.5);\n  return count === 1 ? shuffled[0] : shuffled.slice(0, count);\n}\n\nfunction getWeightedRandom(weightedArr, count) {\n  const selected = [];\n  const available = [...weightedArr];\n  \n  for (let i = 0; i < count && available.length > 0; i++) {\n    const totalWeight = available.reduce((sum, item) => sum + item.weight, 0);\n    let random = Math.random() * totalWeight;\n    \n    let selectedIndex = 0;\n    for (let j = 0; j < available.length; j++) {\n      random -= available[j].weight;\n      if (random <= 0) {\n        selectedIndex = j;\n        break;\n      }\n    }\n    \n    selected.push(available[selectedIndex].item);\n    available.splice(selectedIndex, 1);\n  }\n  \n  return count === 1 ? selected[0] : selected;\n}\n\nfunction generateMealPlan() {\n  // Select random items\n  const selectedProteins = getRandom(foods.proteins, 2);\n  const selectedMinorProteins = getRandom(foods.minor_proteins, 2)\n  const selectedCarbs = getRandom(foods.carbs, 3);\n  const selectedBreakfastCarbs = getRandom(foods.breakfast_carbs, 3)\n  const selectedFruits = getRandom(foods.fruits, 3);\n  const selectedVegetables = getRandom(foods.vegetables, 4);\n  const selectedFats = getRandom(foods.cooking_fats, 2);\n  const selectedSeasonings = getRandom(foods.seasonings, 4);\n  const selectedEdibleFats = getRandom(foods.edible_fats, 3)\n  \n  \n  // Generate meal description\n  const meal = mealTemplate.recipe(\n    selectedProteins[0],\n    selectedCarbs[0],\n    selectedVegetables.slice(0, 2),\n    selectedFats[0]\n  );\n  \n  // Build shopping list\n  const shoppingList = {\n    proteins: selectedProteins,\n    minor_proteins: selectedMinorProteins,\n    carbs: selectedCarbs,\n    breakfast_carbs: selectedBreakfastCarbs,\n    fruits: selectedFruits,\n    vegetables: selectedVegetables,\n    cooking_fats: selectedFats,\n    edible_fats: selectedEdibleFats,\n    seasonings: selectedSeasonings\n  };\n  \n  return {\n    meal: {\n      name: mealTemplate.name,\n      description: meal\n    },\n    shoppingList: shoppingList,\n    html: formatHTML(mealTemplate.name, meal, shoppingList)\n  };\n}\n\nfunction formatHTML(mealName, mealDesc, list) {\n  const today = new Date();\n  const nextWeek = new Date(today);\n  nextWeek.setDate(today.getDate() + 7);\n  \n  const getOrdinalSuffix = (day) => {\n    if (day > 3 && day < 21) return 'th';\n    switch (day % 10) {\n      case 1: return 'st';\n      case 2: return 'nd';\n      case 3: return 'rd';\n      default: return 'th';\n    }\n  };\n  \n  const formatDate = (date) => {\n    const months = ['January', 'February', 'March', 'April', 'May', 'June', \n                    'July', 'August', 'September', 'October', 'November', 'December'];\n    const day = date.getDate();\n    return `${months[date.getMonth()]} ${day}${getOrdinalSuffix(day)}`;\n  };\n  \n  const weekRange = `${formatDate(today)} to ${formatDate(nextWeek)}`;\n  \n  return `\n<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333; }\n    h1 { color: #2c5f2d; border-bottom: 3px solid #2c5f2d; padding-bottom: 10px; }\n    h2 { color: #4a7c4e; margin-top: 25px; }\n    h3 { color: #5a8c5e; margin-top: 20px; margin-bottom: 10px; }\n    .week-range { color: #666; font-size: 16px; margin-bottom: 20px; font-style: italic; }\n    .meal-box { background: #f0f8f0; border-left: 4px solid #2c5f2d; padding: 15px; margin: 20px 0; }\n    .meal-name { font-weight: bold; font-size: 18px; color: #2c5f2d; margin-bottom: 8px; }\n    .meal-desc { color: #555; line-height: 1.5; }\n    ul { list-style: none; padding-left: 0; }\n    li { padding: 5px 0; padding-left: 20px; position: relative; }\n    li:before { content: \"•\"; color: #2c5f2d; font-weight: bold; position: absolute; left: 0; }\n    .section { margin-bottom: 20px; }\n  </style>\n</head>\n<body>\n  <h1>🥗 Weekly Meal Prep</h1>\n  <div class=\"week-range\">Here's your groceries for the week of ${weekRange}.</div>\n  \n  <div class=\"meal-box\">\n    <div class=\"meal-name\">${mealName}</div>\n    <div class=\"meal-desc\">${mealDesc}</div>\n  </div>\n  \n  <h2>🛒 Shopping List</h2>\n  \n  <div class=\"section\">\n    <h3>Main Proteins</h3>\n    <ul>${list.proteins.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n\n  <div class=\"section\">\n    <h3>Minor Proteins</h3>\n    <ul>${list.minor_proteins.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Carbs</h3>\n    <ul>${list.carbs.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Breakfast Carbs</h3>\n    <ul>${list.breakfast_carbs.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Fruits</h3>\n    <ul>${list.fruits.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Vegetables</h3>\n    <ul>${list.vegetables.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Cooking Fats</h3>\n    <ul>${list.cooking_fats.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n\n  <div class=\"section\">\n    <h3>Edible Fats</h3>\n    <ul>${list.edible_fats.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <div class=\"section\">\n    <h3>Seasonings</h3>\n    <ul>${list.seasonings.map(i => `<li>${i}</li>`).join('')}</ul>\n  </div>\n  \n  <p style=\"margin-top: 30px; color: #888; font-size: 14px;\"> Daily Targets: ~Min 130g protein | ~300g carbs | ~65g fats | ~2300 cal</p>\n</body>\n</html>\n  `;\n}\n\n\nconst result = generateMealPlan();\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6d5bfba6-5466-43ed-83de-3531966e3efe",
+      "name": "Create Grocery List"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_8257600051566951499"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "2414a604-1038-4013-8cd0-d0b28a896bdc",
+      "name": "Add Meal Prep Label",
+      "webhookId": "5bc6023a-4c57-4dea-8825-a6ad336161e0",
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "59a887cf-7bee-4989-9f2d-2d1c93a883a4",
+      "name": "Done"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2bcae334-7ec5-405a-a860-dfee4afc00ff",
+      "name": "Send a message",
+      "webhookId": "7b47fde0-02e8-4355-8458-40e655c05c74"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Grocery List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Grocery List": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Meal Prep Label": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Add Meal Prep Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0809ae128cac1f55ecc76b91bd1c6b18faa45c2754ffde236dccd1622ab852ea"
+  }
+}
