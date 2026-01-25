@@ -91,13 +91,15 @@ const mealTemplate = {
     recipe: (p, c, v, f) => `${p} with ${c}, ${v[0]}, ${v[1]}, finished with ${f} on top.`
   };
 
+// every food group is weighted, but this fn is still good to have as my tastes change
 function getRandom(arr, count = 1) {
-  // Handle weighted arrays
   if (arr.length > 0 && typeof arr[0] === 'object' && arr[0].weight !== undefined) {
     return getWeightedRandom(arr, count);
   }
   
-  // Regular random selection
+  /**
+    sort a copy of the array...not a fair sort, but useful for something trivial like this
+  */
   const shuffled = [...arr].sort(() => Math.random() - 0.5);
   return count === 1 ? shuffled[0] : shuffled.slice(0, count);
 }
@@ -107,10 +109,18 @@ function getWeightedRandom(weightedArr, count) {
   const available = [...weightedArr];
   
   for (let i = 0; i < count && available.length > 0; i++) {
+    // add up all the weights in the parameter array, starting from 0
     const totalWeight = available.reduce((sum, item) => sum + item.weight, 0);
+    
     let random = Math.random() * totalWeight;
     
     let selectedIndex = 0;
+    /*
+      We're randomly choosing weights in the total range and then subtracting. 
+      WHen zero is reached, the value for that index 
+      is removed from the list of possible items(splice()),
+      and added to the list of selected foods.
+    **/
     for (let j = 0; j < available.length; j++) {
       random -= available[j].weight;
       if (random <= 0) {
@@ -127,7 +137,10 @@ function getWeightedRandom(weightedArr, count) {
 }
 
 function generateMealPlan() {
-  // Select random items
+  /**
+    Probably better to use getWeightedRandom...
+    this script went through a couple iterations though so its fine
+  */
   const selectedProteins = getRandom(foods.proteins, 2);
   const selectedMinorProteins = getRandom(foods.minor_proteins, 2)
   const selectedCarbs = getRandom(foods.carbs, 3);
@@ -137,17 +150,19 @@ function generateMealPlan() {
   const selectedFats = getRandom(foods.cooking_fats, 2);
   const selectedSeasonings = getRandom(foods.seasonings, 4);
   const selectedEdibleFats = getRandom(foods.edible_fats, 3)
-  
-  
-  // Generate meal description
+
+  // recipe() fornats the randomly chosen foods nicely
   const meal = mealTemplate.recipe(
+    /*
+      notice that not every food type is represented here.
+      Some don't really make sense from my testing. 
+    **/
     selectedProteins[0],
     selectedCarbs[0],
     selectedVegetables.slice(0, 2),
     selectedFats[0]
   );
   
-  // Build shopping list
   const shoppingList = {
     proteins: selectedProteins,
     minor_proteins: selectedMinorProteins,
@@ -171,6 +186,9 @@ function generateMealPlan() {
 }
 
 function formatHTML(mealName, mealDesc, list) {
+
+  // this entire date block just formats output nicely
+  // "For the week of January 25th to February 1st" for example 
   const today = new Date();
   const nextWeek = new Date(today);
   nextWeek.setDate(today.getDate() + 7);
