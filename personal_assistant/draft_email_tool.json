@@ -1,0 +1,165 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Draft Email Tool\nn8n workflow that drafts emails using a basic prompt or a templated LLM call.",
+        "height": 144,
+        "width": 320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -112
+      ],
+      "id": "36a4af10-dc16-45d3-bb91-578c011e415e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You create email drafts based off the user's prompt. Do not respond with \"Dear Recipient\" or any unnecessary information. Only respond with the email body."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        64
+      ],
+      "id": "969e4c68-be7a-4587-8796-3af3a0eab210",
+      "name": "Email Creator"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        64
+      ],
+      "id": "ee785bdb-7672-4270-8f86-5497a41c853c",
+      "name": "Email Sub-flow Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Formatted Email",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        64
+      ],
+      "id": "a187b3b7-61ca-4aa0-90e4-62d9c76b3c58",
+      "name": "Create Draft",
+      "webhookId": "d3d724ff-9f18-4ca0-9032-6cbba1b28e6f",
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        544,
+        64
+      ],
+      "id": "70f76df2-12a1-49e2-8278-67b1f8d88547",
+      "name": "Finished"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"body\": \"emailBody\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        272
+      ],
+      "id": "f11e362c-4c34-423f-b7eb-cff6bd4f3eec",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "### Add an Open Router Chat Model with your credentials",
+        "height": 80,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        256
+      ],
+      "id": "40041487-6405-4821-b377-616db9c716f5",
+      "name": "Sticky Note1"
+    }
+  ],
+  "connections": {
+    "Email Creator": {
+      "main": [
+        [
+          {
+            "node": "Create Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Sub-flow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email Creator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft": {
+      "main": [
+        [
+          {
+            "node": "Finished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Email Creator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
