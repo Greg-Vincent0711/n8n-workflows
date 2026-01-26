@@ -1,0 +1,187 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Check and Retrieve Gmail messages for the User\n\nThe idea here is that from Natural Language we can retrieve an email\n\nPotential Use Case I came up with: Getting a verbose message, summarizing for the user, sending it back",
+        "width": 832,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        176
+      ],
+      "id": "eb5c8aea-c2c5-4311-8ec6-2ddb01463532",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        384
+      ],
+      "id": "047f00c5-d851-4999-a5d3-6d25557c4aab",
+      "name": "Begin Execution"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.output.to }}",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.Message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1968,
+        384
+      ],
+      "id": "4835a172-debb-4c94-92de-9a42fac73d42",
+      "name": "Send Summarized Msg",
+      "webhookId": "98a78491-5a4e-4e71-961d-8c68b819001e",
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        384
+      ],
+      "id": "a18be918-38ad-44d4-97f6-7fe3cab92636",
+      "name": "Finished",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Your Steps:\n\n1. When prompted by the user, grab draft emails with your email tool. \n\n2. From the list, you need to match and summarize the email(specifically the content/body of the email) that matches the type asked for by the user. \n\n3. If two emails match, summarize the longer one. If they're the same length, summarize which one you see first.\n\n4. When sending your response:\n  - Subject is a sentence saying what the email is about\n  - To is gregvjrr@gmail.com unless otherwise specified\nDo not include \"Dear Recipient\" - just summarize the draft contents and send it."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1552,
+        384
+      ],
+      "id": "5cf72dcd-0fbb-43ae-833c-4d9b843ffaa2",
+      "name": "Email Retriever"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"to\": \"toValue\",\n\t\"subject\": \"subject\",\n    \"Message\": \"message\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1808,
+        624
+      ],
+      "id": "a9b75a89-9ea6-4cde-8e23-69934494b074",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "### Add Open Router Chat Model",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        576
+      ],
+      "id": "da24f6d2-0a2c-47c1-be24-fef35c43d72f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Add Get Many Msgs with your credentials here as a Tool",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        704
+      ],
+      "id": "bf512331-a00a-401e-b02e-e18851c00dc0",
+      "name": "Sticky Note1"
+    }
+  ],
+  "connections": {
+    "Begin Execution": {
+      "main": [
+        [
+          {
+            "node": "Email Retriever",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Summarized Msg": {
+      "main": [
+        [
+          {
+            "node": "Finished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Retriever": {
+      "main": [
+        [
+          {
+            "node": "Send Summarized Msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Email Retriever",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Begin Execution": [
+      {
+        "query": "Send me an email about React.js found in my drafts."
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
