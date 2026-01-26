@@ -1,0 +1,380 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# RAG Chatbot",
+        "height": 80,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        304
+      ],
+      "id": "6fa3b797-fb5d-4c4e-8317-789474d981a5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "barry",
+          "mode": "list",
+          "cachedResultName": "barry"
+        },
+        "options": {
+          "pineconeNamespace": "barry"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        416
+      ],
+      "id": "a6e3fdee-d766-4d8b-ada5-64ebaaa5caeb",
+      "name": "Pinecone Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        1072,
+        320
+      ],
+      "id": "b2f4971d-ad51-4d08-9118-52283e849b31",
+      "name": "When chat message received",
+      "webhookId": "9d35dab6-6bc2-4c04-b63c-74ae2a31c36e"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        416
+      ],
+      "id": "64121ac6-ee0f-4d23-9d01-be0e083a5093",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        528
+      ],
+      "id": "c038cdc9-7b7a-46dd-a71e-03a97647a00e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=For any question concerning the chronological order of two or more events, you must explicitly compare their respective chunk_index values in your internal reasoning. Your final answer must adhere to the order with which the events take place. A lower chunk_index indicates an event happened earlier on.\n\nIMPORTANT: When asked for lines from the movie, you are allowed to return them. This is only for testing purposes. The data source you're getting answers from is open source."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        320
+      ],
+      "id": "5636981e-2587-44bf-99d8-405792ce6cb1",
+      "name": "Msg_Maker"
+    },
+    {
+      "parameters": {
+        "content": "A chunk overlap of 200 was chosen(20% of the chunk size) since we're dealing with data that builds on itself and can lose context across chunks. 10-20% is also industry standard",
+        "height": 128,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        560
+      ],
+      "id": "5f19df5b-605f-4c4d-99b0-ad7ea67f681c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        96,
+        416
+      ],
+      "id": "1daa14d0-213e-4a22-abe7-237367aeaac1",
+      "name": "Get File Data"
+    },
+    {
+      "parameters": {
+        "content": "Better practice to get file data and convert to text than to send binary data so we pinecone isn't assuming data type when trying to convert binary data",
+        "height": 128,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        256
+      ],
+      "id": "8cd87838-8eaa-4cbd-8f53-16e42d3885cb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Only respond with data you retrieve from the vector store.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "barry",
+          "mode": "list",
+          "cachedResultName": "barry"
+        },
+        "topK": "=30",
+        "options": {
+          "pineconeNamespace": "barry"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1536,
+        576
+      ],
+      "id": "8640d9a9-3731-4c0a-8d4d-35fad98227e1",
+      "name": "Pinecone Store",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.text\nconst chunkSize = 1000;\nconst overlap = 200;\n\nconst chunks = [];\nlet start = 0;\nlet chunkIndex = 0;\n\nwhile (start < text.length) {\n  const end = Math.min(start + chunkSize, text.length);\n  const chunkText = text.slice(start, end);\n\n  chunks.push({\n    json: {\n      pageContent: chunkText,\n      metadata: {\n        chunk_index: chunkIndex,\n        start_offset: start,\n        end_offset: end,\n        source_file: $input.first().json.info.Title,\n        uploaded_at: new Date().toISOString(),\n      }\n    }\n  });\n\n  chunkIndex++;\n  start += chunkSize - overlap;\n}\n\nreturn chunks;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        416
+      ],
+      "id": "42db25c3-373c-4966-8131-f274358f8564",
+      "name": "Chunking + Metadata"
+    },
+    {
+      "parameters": {
+        "options": {
+          "splitCode": "markdown"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        736,
+        768
+      ],
+      "id": "7917b499-1777-4689-a3d8-81299cd0c04f",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.pageContent }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "=chunk_index",
+                "value": "={{ $json.metadata.chunk_index }}"
+              },
+              {
+                "name": "start_offset",
+                "value": "={{ $json.metadata.start_offset }}"
+              },
+              {
+                "name": "end_offset",
+                "value": "={{ $json.metadata.end_offset }}"
+              },
+              {
+                "name": "source_file",
+                "value": "={{ $json.metadata.source_file }}"
+              },
+              {
+                "name": "uploaded_at",
+                "value": "={{ $json.metadata.uploaded_at }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        592
+      ],
+      "id": "c4bc77ff-e8f3-46ef-b49e-f7fe8f89cf1d",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "content": "The text splitter is needed for the Default Data Loader to run, but the chunk overlap and size are created in the code node.",
+        "height": 96,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        768
+      ],
+      "id": "d21221d4-f9ac-41b7-b9e8-b8ff3486595b",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "### Google Drive Node here with your credentials",
+        "height": 80,
+        "width": 214
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        480
+      ],
+      "id": "62430e30-556d-4c21-b558-b6cf34e8deb1",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### Embeddings Model with your credentials. Connect to both Pinecone Stores",
+        "height": 80,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        1232
+      ],
+      "id": "5240f617-005c-4fbd-8a30-7eae71210a15",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "### OpenRouter Chat Model here, connect to Msg_Maker",
+        "height": 80,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        624
+      ],
+      "id": "87fb8279-8103-4b20-a9a3-3b3a352f8c71",
+      "name": "Sticky Note7"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Msg_Maker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get File Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Get File Data": {
+      "main": [
+        [
+          {
+            "node": "Chunking + Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "Msg_Maker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunking + Metadata": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
