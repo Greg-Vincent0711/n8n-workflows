@@ -1,0 +1,181 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Check Calendar Events",
+        "height": 80,
+        "width": 416,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "11823eb9-1b01-46b8-b989-88c950a85f8d",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=Grab and send back the calendar events that fit within the given range. The subject is always Events in {range} for sender(email).\n\nFormat: 1. {First Event Name highlighted w/ link} {Short Event Description }\n\nSo on and so fourth.\n\nSubject and To fields must be separate fields.\nAlways use EST time from {{ $now }}."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        96
+      ],
+      "id": "2ee57d88-ca66-4e08-beac-f882fb12a164",
+      "name": "Grab Calendar Events"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "gregvjrr@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gregvjrr@gmail.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {
+          "timeZone": {
+            "mode": "list",
+            "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Timezone', ``, 'string') }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        272
+      ],
+      "id": "c766e6a7-7268-4825-b6cf-fe2ff2838a3e",
+      "name": "Get Events",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        96
+      ],
+      "id": "ecebf99d-b626-4c80-aa98-48a4a9944a12",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.To }}",
+        "subject": "={{ $json.Subject }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1136,
+        96
+      ],
+      "id": "a5dca997-9038-4705-8fc0-e0fa10f8b7b6",
+      "name": "Send Events",
+      "webhookId": "311ce96b-7b1d-4b03-ac96-055e8c09bcff",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output || \"\";\n\n// --------------------------\n// Extract Subject (line 1)\n// --------------------------\nlet subjectLine = raw.split(\"\\n\")[0].trim();\nsubjectLine = subjectLine.replace(/^Subject:\\s*/i, \"\").trim();\n\n// --------------------------\n// Extract email from anywhere\n// in the first 200 chars\n// --------------------------\nconst emailRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})/;\nconst emailMatch = raw.slice(0, 200).match(emailRegex);\n\nlet toEmail = emailMatch ? emailMatch[1] : \"\";\n\n// --------------------------\n// Extract remainder text\n// --------------------------\nconst remainder = raw.split(\"\\n\\n\").slice(1).join(\"\\n\\n\").trim();\n\n// --------------------------\n// Return formatted fields\n// --------------------------\nreturn [\n  {\n    json: {\n      Subject: subjectLine,\n      To: toEmail,\n      output: remainder,\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        96
+      ],
+      "id": "1a39992a-6356-4cbe-b563-f9ca545753b7",
+      "name": "Format Output"
+    },
+    {
+      "parameters": {
+        "content": "### Add an open router model here with your credentials",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        288
+      ],
+      "id": "cd8ee41e-42a0-4e4b-8eb1-1cc249741cdf",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Grab Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Format Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Grab Calendar Events",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Grab Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Output": {
+      "main": [
+        [
+          {
+            "node": "Send Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
