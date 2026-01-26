@@ -1,0 +1,248 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Schedule Meetings with Teammates by Name",
+        "height": 80,
+        "width": 784,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        160
+      ],
+      "id": "050dcf6b-da56-49a3-877c-209c25c2f39b",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1Da5Yn6ZkJjG_lYGHOAk3HwQX5w-PJpYRdOAEBjOSYYs/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Da5Yn6ZkJjG_lYGHOAk3HwQX5w-PJpYRdOAEBjOSYYs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        736
+      ],
+      "id": "90cb7598-cb8c-414d-842e-0716f3e16ad8",
+      "name": "Get Contacts"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=You are a personal assistant. If an \"endTime\" is not given, it's an hour after the \"startTime\" given. The summary contains: \"Meeting at {startTime}\" but can be variable.\nUse the current date and time(must be in EST): {{ $now }}\n\nIf attendees are specified, using the With Attendees Tool: Add the names listed as attendees using their emails taken from Google Sheets, and send the specified people an email notifiying them with the event using the Gmail tool.\n\nOtherwise, use the No Attendees Tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        304
+      ],
+      "id": "94637643-e4a8-4621-a28a-97f1e185e4ca",
+      "name": "Meeting Maker"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "gregvjrr@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gregvjrr@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "attendees": [],
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        976,
+        544
+      ],
+      "id": "f46de4d6-36e4-435a-a984-e0c7439dfd95",
+      "name": "No Attendees"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "gregvjrr@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gregvjrr@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1072,
+        464
+      ],
+      "id": "480bb20c-3a44-4b5d-9568-f7b185d3b552",
+      "name": "With Attendees",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        640
+      ],
+      "id": "3188a08e-23ae-436f-b608-01ab4170fb55",
+      "name": "Attendee Event Notif",
+      "webhookId": "f89bc691-7056-4cdb-8f18-c9e2ef1a05cb"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        864,
+        304
+      ],
+      "id": "3bbd72a7-e490-40b6-a941-bd0ed40a9ee2",
+      "name": "Workflow Complete"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        304
+      ],
+      "id": "16008ae5-a639-439b-a5a7-dd55331fd05c",
+      "name": "Meeting Queries"
+    },
+    {
+      "parameters": {
+        "content": "### Add a chat model with your credentials here",
+        "height": 80,
+        "width": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        512
+      ],
+      "id": "d9f2800e-c912-47e9-858c-5a14c27f8bf9",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Get Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "Meeting Maker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting Maker": {
+      "main": [
+        [
+          {
+            "node": "Workflow Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Attendees": {
+      "ai_tool": [
+        [
+          {
+            "node": "Meeting Maker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "With Attendees": {
+      "ai_tool": [
+        [
+          {
+            "node": "Meeting Maker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendee Event Notif": {
+      "ai_tool": [
+        [
+          {
+            "node": "Meeting Maker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting Queries": {
+      "main": [
+        [
+          {
+            "node": "Meeting Maker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
