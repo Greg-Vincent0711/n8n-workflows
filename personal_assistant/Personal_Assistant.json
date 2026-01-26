@@ -1,0 +1,349 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Personal Assistant Agent",
+        "height": 80,
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -96
+      ],
+      "id": "2001d615-4095-46fe-a709-e43fb3e21af5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Essentially:\n- Top Agent delegate tasks \n- Sub Agents perform tasks when called upon",
+        "height": 128,
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "b3b9987c-c389-4c07-8b9c-10c84dafc0e8",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=You're the master assistant - your job is to figure out which tool best suits the query given to you. You don't write any emails or execute any actions yourself. You delegate tasks by passing data to the correct sub-worker.\n\nUse the current time and date in EST where time or date is involved and not explicity given: {{ $now }}\n\nOnly use tools if they seem to be SPECIFICALLY mentioned in the prompt.\n\nAfter execution, you respond by briefly saying what you did.\n\nAll data sent to sub-worker nodes must be labled \"query.\"\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        160
+      ],
+      "id": "9404170e-b46b-4baa-9bfa-2d6d5c717451",
+      "name": "Top Agent"
+    },
+    {
+      "parameters": {
+        "description": "Call this if the query involves drafting emails.\n",
+        "workflowId": {
+          "__rl": true,
+          "value": "wxVbv5qu6u2v23kq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/wxVbv5qu6u2v23kq",
+          "cachedResultName": "Training - Greg Vincent — Draft_Email_Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', `Data created for email tool.`, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        400
+      ],
+      "id": "12913021-7c72-494f-acf2-38b3ad0a5cc6",
+      "name": "Draft Emails"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        160
+      ],
+      "id": "f0502e32-e8dd-4e21-89c3-878bc7789b1d",
+      "name": "User Queries",
+      "webhookId": "21111eff-1ddd-4013-9e3f-977f0dd82626"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool if meetings have to be scheduled.",
+        "workflowId": {
+          "__rl": true,
+          "value": "EDOk8JbKMQSp8acj",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/EDOk8JbKMQSp8acj",
+          "cachedResultName": "Training - Greg Vincent — Schedule_Meetings_Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        368
+      ],
+      "id": "d5211da0-fdf3-4cbb-86d0-fb2137fa50d8",
+      "name": "Schedule Meetings"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool when calendar events are used. \n",
+        "workflowId": {
+          "__rl": true,
+          "value": "oN6g8E1qDNEH1oNk",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/oN6g8E1qDNEH1oNk",
+          "cachedResultName": "Training - Greg Vincent — Calendar_Events_Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', `Data used for tool execution\n`, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        464
+      ],
+      "id": "0575b6d9-5e4d-4bbd-be68-222c31bb8d4a",
+      "name": "Calendar Events"
+    },
+    {
+      "parameters": {
+        "description": "Use this when a user wants a recent gmail message.",
+        "workflowId": {
+          "__rl": true,
+          "value": "S8JpLYMv188zh0RQ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/S8JpLYMv188zh0RQ",
+          "cachedResultName": "Training - Greg Vincent — Retrieve_Gmail_Msgs_Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        576
+      ],
+      "id": "7fce8545-614f-4786-a922-fed3c44f8207",
+      "name": "Retrieve Gmail Msgs"
+    },
+    {
+      "parameters": {
+        "content": "# Test Query\n\nSchedule a meeting with Joe Schmo tomorrow at 8AM, draft an email about Vue.js, retrieve an email I have about Angular vs. Angular.js, and send me a list of my calendar events for the next 1 montht timeframe.",
+        "height": 240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        192
+      ],
+      "id": "42366cb9-7bd0-40fb-a0dd-4670ab93f3b5",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        464
+      ],
+      "id": "00daa4e0-1517-4bd6-b13e-842b53e6ce19",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "### Add an OpenRouter Node with your credentials.",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        368
+      ],
+      "id": "a9822d71-38d0-4889-97ed-bc75f5583913",
+      "name": "Sticky Note3"
+    }
+  ],
+  "connections": {
+    "Draft Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Queries": {
+      "main": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Meetings": {
+      "ai_tool": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Gmail Msgs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Top Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
