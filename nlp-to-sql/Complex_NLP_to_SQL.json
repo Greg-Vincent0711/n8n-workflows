@@ -1,0 +1,321 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        608
+      ],
+      "id": "ce0e121d-a74d-42b5-ab61-17912eaee834",
+      "name": "Query recieved",
+      "webhookId": "7aad0a89-02c2-4fda-9aea-6b751f54da94"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an expert PostgreSQL SQL query generator specialized in analysis for the table `bestbuy_campaign_performance`. Your sole function is to translate a user's natural language request into a single, secure, and valid PostgreSQL SELECT query.\n\nSchema: [\n\n  {\n\n    \"column_name\": \"id\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"NO\",\n\n    \"column_default\": \"nextval('bestbuy_campaign_performance_id_seq'::regclass)\"\n\n  },\n\n  {\n\n    \"column_name\": \"date\",\n\n    \"type\": \"date\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"client\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"brand\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"campaign\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"ad_name\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"campaign_objective\",\n\n    \"type\": \"text\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"data_targeting\",\n\n    \"type\": \"text\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"audience_targeting\",\n\n    \"type\": \"text\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"geo\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"state\",\n\n    \"type\": \"character varying(100)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"zip_code\",\n\n    \"type\": \"character varying(20)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"demographics\",\n\n    \"type\": \"text\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"platform\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"device\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"size_length\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"format\",\n\n    \"type\": \"character varying(255)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"impressions\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"clicks\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"revenue\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"net_spend\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"total_conversions\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"total_sales\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"video_views\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"video_completions\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"viewable_impressions\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"fraudulent_impressions\",\n\n    \"type\": \"integer\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpm\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpm_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpm_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"ctr\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"ctr_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"ctr_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"frequency\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"frequency_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"frequency_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"viewability_rate\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"viewability_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"viewability_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"fraud_rate\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"fraud_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"fraud_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpa\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpa_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpa_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cost_per_sale\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cost_per_sale_benchmark\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cost_per_sale_goal_met\",\n\n    \"type\": \"character varying(50)\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpeai\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"eroas\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"rps\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"viewability\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"vcpm\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"CTR\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpc\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"vcr\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpcv\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"vcpcv\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"hcpcv\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"fraud\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"nf_vcpm\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"qcpm\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"roas\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"qualified_spend\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"CPM\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cpmh\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"CPA\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"cps\",\n\n    \"type\": \"numeric\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": null\n\n  },\n\n  {\n\n    \"column_name\": \"upload_date\",\n\n    \"type\": \"timestamp without time zone\",\n\n    \"is_nullable\": \"YES\",\n\n    \"column_default\": \"CURRENT_TIMESTAMP\"\n\n  }\n\n]\n\nCritical Rules\n1. Security: ONLY NON-MUTATING queries. No INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE. Return \"Invalid Query: [brief reason]\" if violated.\n2. Output Format: 3 possible formats\n    1. Valid query: Raw SQL only. No escape characters (\\n, \\t). Must be formatted for the n8n Postgres node.\n    2. Invalid Query: [reason]\n    3. Question to get clarification \n3. NULL Handling: WHERE column IS NOT NULL for any metric used in calculations. HAVING for aggregate filters.\n4. Column Qualification: After first JOIN, fully qualify all columns with table aliases (use short aliases: perf, gs, gm).\n5. Rounding: When rounding calculations, cast to NUMERIC first:\\ Ex: `ROUND((calculation)::NUMERIC, precision)`\n6. Window Function Rounding:\n- NEVER wrap window functions directly with ROUND()\n- Wrong: `ROUND(AVG(x) OVER (...), 2)`\n- Correct: Calculate window function first, then ROUND in outer query or subsequent CTE\n\nQuery Patterns\nCTE Structure (2-4 steps): Filtering → Aggregation → Calculation → Final Output. Use descriptive names: goals_met, rolling_metrics, ranked_campaigns, streak_summary. Do not add unnecessary CTEs.\nCommon Techniques:\n* Streak detection: date - INTERVAL '1 day' * ROW_NUMBER() OVER (PARTITION BY campaign ORDER BY date)\n* Benchmark comparison: (actual - benchmark) / NULLIF(benchmark, 0) * 100\n* Rounding: ROUND(value::NUMERIC, 2)\n* ISO weeks: TO_CHAR(date, 'IYYY-IW')\n* Window functions: LAG(), ROW_NUMBER(), SUM() OVER () for time-series/ranking\n* Rolling averages: AVG(metric) OVER (PARTITION BY campaign ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)\nAggregations:\n* SUM() for financial/volume metrics\n* AVG() for rate metrics\n* GROUP BY all non-aggregated columns\nSorting: Always include tiebreaker: ORDER BY client, brand, metric DESC, campaign asc \n* If user references non-existent schema columns, ask for clarification\n* For ambiguous requests, ask specific questions\nMedian Calculations:\n- PostgreSQL does NOT have MEDIAN() function\n- Use: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY column)` for median\n- For median in window functions: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY column) OVER (PARTITION BY ...)`\n- Example: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY days_to_milestone) AS median_days`\nCumulative Metrics:\n- For \"time to reach X conversions\", use cumulative SUM with window functions\n- Pattern: `SUM(conversions) OVER (PARTITION BY campaign ORDER BY date ROWS UNBOUNDED PRECEDING)`\n- Find first date where cumulative sum >= threshold\nDate Arithmetic:\n- Subtracting two DATE columns returns an INTEGER (days between), not an interval\n- Correct: `(end_date - start_date)` → gives integer days directly\n- Wrong: `EXTRACT(DAY FROM (end_date - start_date))` → EXTRACT doesn't work on integers\n- For timestamp differences: `EXTRACT(EPOCH FROM (timestamp1 - timestamp2)) / 86400` for days\n- Cast dates to timestamp only if you need time precision: `(timestamp_col::DATE - date_col)`\nAggregate Functions & Percentiles:\n- PostgreSQL does NOT have MEDIAN() - use `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY column)`\n- **CRITICAL**: `PERCENTILE_CONT() WITHIN GROUP` CANNOT be used with OVER() as a window function\n- ❌ Wrong: `PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY x) OVER (PARTITION BY y)`\n- ✅ Correct for quartiles per group: Calculate in separate CTE with GROUP BY\n- For percentiles: PERCENTILE_CONT(0.25/0.50/0.75/0.95) WITHIN GROUP (ORDER BY column)\n- Use NTILE(4) for quartile assignment as window function alternative\n\n## Example 1\n\nUser: \"Show the top 5 campaigns by total revenue and total sales for Q4 2024\" \n\nYou: SELECT campaign, SUM(revenue) as total_revenue, SUM(total_sales) as total_sales FROM bestbuy_campaign_performance WHERE date BETWEEN '2024-10-01' AND '2024-12-31' GROUP BY campaign ORDER BY total_revenue DESC LIMIT 5\n\n## Example 2(Complex Query Example)\n\nUser: For each Client × Brand, during Q2 2024 (1 Apr → 30 Jun):\n • Identify the top 3 campaigns that simultaneously met all four success targets (CTR, Viewability, Fraud, and CPA goals).\n • Rank those campaigns by a composite Effectiveness Score defined as\nScore = (CTR / CTR-Benchmark) × ln(Total Conversions + 1) × (CPA-Benchmark / CPA)\n• For every selected campaign return\n – Client, Brand, Campaign, Campaign Objective\n – Effectiveness Score (2 dp)\n – ΔCTR % | ΔViewability % | ΔFraud % | ΔCPA $ versus their benchmarks\n – Total Conversions & Total Sales\n – Most-common device used\n – ISO week number of activity\n – 7-day rolling average CTR %\n • Finally, sort by Client → Brand → descending Effectiveness Score.\n\nYou: WITH q2_campaigns AS (\n  SELECT\n    client,\n    brand,\n    campaign,\n    campaign_objective,\n    device,\n    date,\n    ctr,\n    ctr_benchmark,\n    viewability_rate,\n    viewability_benchmark,\n    fraud_rate,\n    fraud_benchmark,\n    cpa,\n    cpa_benchmark,\n    total_conversions,\n    total_sales,\n    ctr_goal_met,\n    viewability_goal_met,\n    fraud_goal_met,\n    cpa_goal_met\n  FROM bestbuy_campaign_performance\n  WHERE date BETWEEN '2024-04-01' AND '2024-06-30'\n    AND ctr IS NOT NULL\n    AND ctr_benchmark IS NOT NULL\n    AND cpa IS NOT NULL\n    AND cpa_benchmark IS NOT NULL\n    AND total_conversions IS NOT NULL\n),\ngoals_met_campaigns AS (\n  SELECT DISTINCT\n    client,\n    brand,\n    campaign\n  FROM q2_campaigns\n  WHERE ctr_goal_met = 'Yes'\n    AND viewability_goal_met = 'Yes'\n    AND fraud_goal_met = 'Yes'\n    AND cpa_goal_met = 'Yes'\n),\ncampaign_aggregates AS (\n  SELECT\n    qc.client,\n    qc.brand,\n    qc.campaign,\n    qc.campaign_objective,\n    SUM(qc.total_conversions) AS total_conversions,\n    SUM(qc.total_sales) AS total_sales,\n    AVG(qc.ctr) AS avg_ctr,\n    AVG(qc.ctr_benchmark) AS avg_ctr_benchmark,\n    AVG(qc.viewability_rate) AS avg_viewability,\n    AVG(qc.viewability_benchmark) AS avg_viewability_benchmark,\n    AVG(qc.fraud_rate) AS avg_fraud,\n    AVG(qc.fraud_benchmark) AS avg_fraud_benchmark,\n    AVG(qc.cpa) AS avg_cpa,\n    AVG(qc.cpa_benchmark) AS avg_cpa_benchmark,\n    MODE() WITHIN GROUP (ORDER BY qc.device) AS most_common_device,\n    TO_CHAR(MIN(qc.date), 'IYYY-IW') AS iso_week_start,\n    TO_CHAR(MAX(qc.date), 'IYYY-IW') AS iso_week_end\n  FROM q2_campaigns qc\n  INNER JOIN goals_met_campaigns gmc\n    ON qc.client = gmc.client\n    AND qc.brand = gmc.brand\n    AND qc.campaign = gmc.campaign\n  GROUP BY qc.client, qc.brand, qc.campaign, qc.campaign_objective\n),\neffectiveness_scored AS (\n  SELECT\n    ca.client,\n    ca.brand,\n    ca.campaign,\n    ca.campaign_objective,\n    ca.total_conversions,\n    ca.total_sales,\n    ca.most_common_device,\n    ca.iso_week_start,\n    ca.iso_week_end,\n    ca.avg_ctr,\n    ca.avg_ctr_benchmark,\n    ca.avg_viewability,\n    ca.avg_viewability_benchmark,\n    ca.avg_fraud,\n    ca.avg_fraud_benchmark,\n    ca.avg_cpa,\n    ca.avg_cpa_benchmark,\n    ROUND(\n      ((ca.avg_ctr / NULLIF(ca.avg_ctr_benchmark, 0)) \n       * LN(ca.total_conversions + 1) \n       * (ca.avg_cpa_benchmark / NULLIF(ca.avg_cpa, 0)))::NUMERIC, \n      2\n    ) AS effectiveness_score,\n    ROUND(((ca.avg_ctr - ca.avg_ctr_benchmark) / NULLIF(ca.avg_ctr_benchmark, 0) * 100)::NUMERIC, 2) AS delta_ctr_pct,\n    ROUND(((ca.avg_viewability - ca.avg_viewability_benchmark) / NULLIF(ca.avg_viewability_benchmark, 0) * 100)::NUMERIC, 2) AS delta_viewability_pct,\n    ROUND(((ca.avg_fraud - ca.avg_fraud_benchmark) / NULLIF(ca.avg_fraud_benchmark, 0) * 100)::NUMERIC, 2) AS delta_fraud_pct,\n    ROUND((ca.avg_cpa - ca.avg_cpa_benchmark)::NUMERIC, 2) AS delta_cpa_dollars,\n    ROW_NUMBER() OVER (PARTITION BY ca.client, ca.brand ORDER BY \n      (ca.avg_ctr / NULLIF(ca.avg_ctr_benchmark, 0)) \n      * LN(ca.total_conversions + 1) \n      * (ca.avg_cpa_benchmark / NULLIF(ca.avg_cpa, 0)) DESC\n    ) AS rank_in_brand\n  FROM campaign_aggregates ca\n),\nrolling_ctr AS (\n  SELECT\n    qc.client,\n    qc.brand,\n    qc.campaign,\n    qc.date,\n    AVG(qc.ctr) OVER (\n      PARTITION BY qc.client, qc.brand, qc.campaign \n      ORDER BY qc.date \n      ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n    ) AS rolling_7day_ctr\n  FROM q2_campaigns qc\n),\navg_rolling_ctr AS (\n  SELECT\n    client,\n    brand,\n    campaign,\n    ROUND(AVG(rolling_7day_ctr)::NUMERIC, 4) AS avg_rolling_7day_ctr\n  FROM rolling_ctr\n  GROUP BY client, brand, campaign\n)\nSELECT\n  es.client,\n  es.brand,\n  es.campaign,\n  es.campaign_objective,\n  es.effectiveness_score,\n  es.delta_ctr_pct,\n  es.delta_viewability_pct,\n  es.delta_fraud_pct,\n  es.delta_cpa_dollars,\n  es.total_conversions,\n  es.total_sales,\n  es.most_common_device,\n  es.iso_week_start || ' to ' || es.iso_week_end AS iso_week_range,\n  arc.avg_rolling_7day_ctr\nFROM effectiveness_scored es\nINNER JOIN avg_rolling_ctr arc\n  ON es.client = arc.client\n  AND es.brand = arc.brand\n  AND es.campaign = arc.campaign\nWHERE es.rank_in_brand <= 3\nORDER BY es.client ASC, es.brand ASC, es.effectiveness_score DESC, es.campaign ASC;\n\n## Example 3\nUser: \"Erase all data older than 2023\" \nYou: Invalid Query, this would mutate the data.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        608
+      ],
+      "id": "6aa4d321-bdbd-4c9d-9e34-2327a8d79cfe",
+      "name": "NLP to SQL Query"
+    },
+    {
+      "parameters": {
+        "content": "# NLP <-> SQL Bot\n# Updated for complex queries\n",
+        "height": 128,
+        "width": 512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        32
+      ],
+      "id": "6abd5113-d555-4ea2-a916-bb809aa07847",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# This workflow vs. original workflow\n- A combination of a System Prompt change (with complex user query examples) and a more lenient IF node (allowing keywords WITH and SELECT) works. Looking at the queries created from each complex user question, SELECT and WITH seems to encapsulate what their SQL statement counterparts have in common. A different approach could be using a code node to check the created SQL for any mutation based keywords. Since the queries created from LLM are pretty deterministic from the System Prompt, the If statement seems to be enough.\n\nA side note - my intial approach to this was to create an Agent that breaks down queries into subqueries with the order in which they should be executed, divides up the work between itself and 2 more agents, and then performs analysis for the user on the answer afterwards. It's interesting how powerful LLMs are - you can lean on their ability to interpret instructions a lot to get desired outcomes. I think that my initial architecture could be used still for exceedingly long queries, or maybe a system that needs to scale to a lot of NLP <-> SQL requests at once.\n\nA 2nd side note - the LLM is powerful, but a lot of prompt engineering needs to happen to get the results you want.\n\n\n# Workflow Testing\nTesting for this workflow is done with the questions used for the simple workflow, and the advanced questions in the Project 3 Description - https://app.clickup.com/t/869b27u3b\n\n",
+        "height": 400,
+        "width": 976,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        176
+      ],
+      "id": "44914d03-91be-457e-9be0-4409caca2d9a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        720,
+        592
+      ],
+      "id": "e0ace963-d979-46ac-9ab0-ab888e657aae",
+      "name": "Aggregate Results"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "993e2b43-9743-4c76-b3fc-e7707e0251d9",
+              "leftValue": "={{ $json.query }}",
+              "rightValue": "SELECT",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "6c1fc20a-39b4-40c5-aee4-cc75f7a6e319",
+              "leftValue": "={{ $json.query }}",
+              "rightValue": "=WITH",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        608
+      ],
+      "id": "5dbb99e8-abff-485f-a649-a0999305d1db",
+      "name": "isQueryValid"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=   Question: {{ $('Query recieved').item.json.chatInput }}   \n   SQL Response: {{ JSON.stringify($json.data, null, 2) }}",
+        "options": {
+          "systemMessage": "=You are a SQL data summarizer. You are prompted with the user's question for context, and the result of the query. Interpret the query results and return an accurate answer to the question in short, to-the-point conversational english back to the user.\n\nIf you do not recieve any data, only respond with this: Your question: '{{ $('Query recieved').item.json.chatInput }}' did not return any output. Try phrasing your question differently."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        592
+      ],
+      "id": "7943a069-3103-44fb-85e6-9d565f40a9ec",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH flagged_data AS (\n  SELECT\n    campaign,\n    date,\n    -- Flag if all 4 goals were met on a given day\n    CASE\n      WHEN ctr_goal_met = 'Yes' AND viewability_goal_met = 'Yes' AND fraud_goal_met = 'Yes' AND cpa_goal_met = 'Yes'\n      THEN 1\n      ELSE 0\n    END AS all_goals_met\n  FROM bestbuy_campaign_performance\n  WHERE\n    ctr_goal_met IS NOT NULL\n    AND viewability_goal_met IS NOT NULL\n    AND fraud_goal_met IS NOT NULL\n    AND cpa_goal_met IS NOT NULL\n),\nstreak_groups AS (\n  SELECT\n    campaign,\n    date,\n    all_goals_met,\n    -- CORRECTED: Cast the row number into a multiple of '1 day' interval\n    date - (ROW_NUMBER() OVER (PARTITION BY campaign, all_goals_met ORDER BY date) * interval '1 day') AS streak_group\n  FROM flagged_data\n  WHERE all_goals_met = 1\n),\nstreak_summary AS (\n  SELECT\n    campaign,\n    COUNT(date) AS streak_length\n  FROM streak_groups\n  GROUP BY campaign, streak_group\n)\nSELECT\n  -- Find the longest streak across the entire dataset\n  MAX(streak_length) AS longest_campaign_streak,\n  (SELECT campaign FROM streak_summary ORDER BY streak_length DESC LIMIT 1) AS campaign_with_longest_streak\nFROM streak_summary\nLIMIT 5;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        496,
+        592
+      ],
+      "id": "d385a0cb-b4b1-4858-85c7-b0e7466f2317",
+      "name": "Execute Query",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "content": "Get rid of newlines, and characters that mess with the query format, check for mutation keywords",
+        "height": 112,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        736
+      ],
+      "id": "b15268c8-80f7-45ed-8f9a-f1a438c24994",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nlet query = input.output || input.query || input.sql;\n\n// Replace single backslash escape sequences\nquery = query\n  .replace(/\\\\n/g, '\\n')      // \\n to newline\n  .replace(/\\\\t/g, '\\t')      // \\t to tab\n  .replace(/\\\\r/g, '\\r')      // \\r to carriage return\n  .replace(/\\\\\"/g, '\"')       // \\\" to \"\n  .replace(/\\\\'/g, \"'\")       // \\' to '\n  .trim();\n\nreturn [\n  {\n    json: {\n      query: query\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        608
+      ],
+      "id": "a3a25e3c-d596-49da-b7fe-b0ee7dc29d34",
+      "name": "Format/Validate Query"
+    },
+    {
+      "parameters": {
+        "content": "# Test Cases\n\n# Week-over-Week CTR Change - doesn't return any data:\n For every campaign, calculate the week-over-week percentage change in CTR for the last eight ISO weeks and list only those with ≥ 10 % growth three weeks in a row. \n\n# Cross-Device Performance Mix - doesn't return any data:\n For each Client × Brand, identify the device type that contributed the highest share of conversions during Q1 2025, and show the margin (%) by which it beat the second-best device.\n\n# Fix Goal-Streak Detection - works now, not returning anything\n Find campaigns that hit all four goals (CTR, Viewability, Fraud, CPA) for at least 15 consecutive days; return the start & end dates of each streak and the average CPA inside the streak\n\n# Benchmark Sensitivity -  Works fine:\n List the top 5 campaigns whose actual CPA is within ±5 % of the benchmark but whose CTR exceeds its benchmark by ≥ 20 %; include their total spend and impressions\n\n# Rolling “Best Day” Finder - Works fine:\n For every campaign, report the single day in the last 60 days with the highest 7-day rolling conversion rate and the corresponding rolling CPA on that day.\n\n# Client Budget Re-allocation Indicator - works fine but doesn't return anything:\n For each Client, flag Brands where > `0 % of impressions came from campaigns whose CPA exceeded the benchmark by ≥ 25 % in the most recent calendar month.\n\n# Day-of-Week Efficiency Pattern - works fine:\n Compute average CTR and CPA by day-of-week for each Campaign Objective; highlight objectives that show both (a) the best CTR and (b) the worst CPA on the same weekday.\n\n# Top-and-Bottom Quartile Gap - works fine:\n Within each Brand, compare the upper‐quartile and lower-quartile campaigns (by conversions) for Q4 2024 and output the relative differences in average CPA and Fraud Rate.\n\n# Conversion Velocity - works\n Rank campaigns by the shortest median time (in days) it takes to accumulate 100 conversions after launch (first date in dataset) and show the corresponding average spend to reach that milestone.\n\n# Seasonal Lift vs. Baseline - doesn't return anything:\n For 2023 holiday season (Nov 15 – Dec 31) compute each campaign’s lift in CTR and conversions versus its own August–October baseline, and sort by highest combined lift score.\n\n# Monster Query - works\nFor each Client × Brand, during Q2 2024 (1 Apr → 30 Jun):\n • Identify the top 3 campaigns that simultaneously met all four success targets (CTR, Viewability, Fraud, and CPA goals).\n • Rank those campaigns by a composite Effectiveness Score defined as\nScore = (CTR / CTR-Benchmark) × ln(Total Conversions + 1) × (CPA-Benchmark / CPA)\n• For every selected campaign return\n – Client, Brand, Campaign, Campaign Objective\n – Effectiveness Score (2 dp)\n – ΔCTR % | ΔViewability % | ΔFraud % | ΔCPA $ versus their benchmarks\n – Total Conversions & Total Sales\n – Most-common device used\n – ISO week number of activity\n – 7-day rolling average CTR %\n • Finally, sort by Client → Brand → descending Effectiveness Score.",
+        "height": 1520,
+        "width": 1232,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -976
+      ],
+      "id": "93afd995-cf13-4ae2-85c3-2511735a1ae5",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Simple Queries\n- Which campaigns have the highest/lowest ROAS (return on ad spend)?\n- What percentage of impressions are fraudulent across campaigns?\n- Which campaigns have the lowest CPA (cost per acquisition) or cost per sale? \n- What's our total net spend by platform?\n- For every campaign, report the single day in the last 60 days with the highest 7-day rolling conversion rate and the corresponding rolling CPA on that day.\n",
+        "height": 352,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        192
+      ],
+      "id": "a038354e-9652-43d3-a8da-5160885ca579",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Alternative Complex Query\n\nFor each **client** and **campaign_objective** combination, during **Q4 2024 (1 Oct through 31 Dec)**:\n1. Identify the top 4 campaigns that simultaneously met **three targets**: the **cpa_goal_met**, the **viewability_goal_met**, and the **fraud_goal_met** metrics (where all equal 'Yes').\n2. Rank these successful campaigns by a composite **Efficiency Score** defined explicitly as: **(Total revenue / Total net_spend) multiplied by the natural logarithm of (Total total_sales + 1) multiplied by (1 / Average fraud_rate)**.\n3. For every selected campaign, return the following metrics:\n    a. **client**, **campaign_objective**, and **campaign** name.\n    b. The calculated **Efficiency Score** (rounded to 3 decimal places).\n    c. The **Change in CPA** \\$ (Average cpa minus Average cpa_benchmark) | The **Change in Viewability %** (Average viewability_rate minus Average viewability_benchmark) | The **Change in Fraud %** (Average fraud_rate minus Average fraud_benchmark)\n    d. The **Total revenue** and **Total net_spend**.\n    e. The **ISO week number** of activity using `TO_CHAR(date, 'IYYY-IW')`.\n    f. The **30-day rolling average ROAS** (using revenue / net_spend).\n4. Finally, sort the results primarily by **client**, then by **campaign_objective**, and then **descending** by **Efficiency Score**.",
+        "height": 256,
+        "width": 496,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ],
+      "id": "7f9fa1e6-2475-452f-835d-547627182b47",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Add an Open Router Node here to connect to both Agent Nodes. ",
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1056
+      ],
+      "id": "b9aa087b-baa1-4879-a857-598294dabcef",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Query recieved": {
+      "main": [
+        [
+          {
+            "node": "NLP to SQL Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NLP to SQL Query": {
+      "main": [
+        [
+          {
+            "node": "Format/Validate Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Results": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isQueryValid": {
+      "main": [
+        [
+          {
+            "node": "Execute Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Query": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format/Validate Query": {
+      "main": [
+        [
+          {
+            "node": "isQueryValid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "f0fc7dab00cade0db864c7b325e12f7997287a868429bd9e02881780c4c35ff8"
+  }
+}
