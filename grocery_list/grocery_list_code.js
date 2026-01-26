@@ -1,4 +1,7 @@
 const foods = {
+  /**
+    all the weights here are based on my personal preferences
+  **/
   proteins: [
     { item: 'Chicken Thighs', weight: 5 },
     { item: 'Ground Turkey', weight: 5 },
@@ -99,6 +102,7 @@ function getRandom(arr, count = 1) {
   
   /**
     sort a copy of the array...not a fair sort, but useful for something trivial like this
+    shuffle randomly
   */
   const shuffled = [...arr].sort(() => Math.random() - 0.5);
   return count === 1 ? shuffled[0] : shuffled.slice(0, count);
@@ -151,11 +155,11 @@ function generateMealPlan() {
   const selectedSeasonings = getRandom(foods.seasonings, 4);
   const selectedEdibleFats = getRandom(foods.edible_fats, 3)
 
-  // recipe() fornats the randomly chosen foods nicely
+  // recipe() formats the randomly chosen foods nicely
   const meal = mealTemplate.recipe(
     /*
       notice that not every food type is represented here.
-      Some don't really make sense from my testing. 
+      Some don't really make sense in meal format from my testing. 
     **/
     selectedProteins[0],
     selectedCarbs[0],
@@ -188,7 +192,7 @@ function generateMealPlan() {
 function formatHTML(mealName, mealDesc, list) {
 
   // this entire date block just formats output nicely
-  // "For the week of January 25th to February 1st" for example 
+  // "For the week of January 25th to February 1st." for example 
   const today = new Date();
   const nextWeek = new Date(today);
   nextWeek.setDate(today.getDate() + 7);
