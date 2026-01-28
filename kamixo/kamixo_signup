@@ -1,0 +1,341 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "waitlist",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "=https://main.d3sb3w2ichafp5.amplifyapp.com/",
+          "ignoreBots": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        48
+      ],
+      "id": "574d50e8-5383-4f39-9f85-7e827d22c413",
+      "name": "Recieve User Email",
+      "webhookId": "07dcced4-c503-4112-9c9e-082c7bd89a90"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Da5Yn6ZkJjG_lYGHOAk3HwQX5w-PJpYRdOAEBjOSYYs",
+          "mode": "list",
+          "cachedResultName": "Saas Signups",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Da5Yn6ZkJjG_lYGHOAk3HwQX5w-PJpYRdOAEBjOSYYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Emails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Da5Yn6ZkJjG_lYGHOAk3HwQX5w-PJpYRdOAEBjOSYYs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "='{{ $json.data }}'"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Signups",
+              "displayName": "Total Signups",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        16
+      ],
+      "id": "ae6c810c-6c34-48fa-a3d5-bd6e3ef5c861",
+      "name": "Store Email"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        16
+      ],
+      "id": "4d9cc26f-f1d7-43a2-a57c-1623d3e0fe05",
+      "name": "Finish Workflow"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        416,
+        224
+      ],
+      "id": "3997e3a7-878d-47d7-b33d-91a2e86a5a0b",
+      "name": "Ignore Malicious Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3a25ae09-3db1-457d-960d-3a259403cbf3",
+              "leftValue": "={{ $json.blocked }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        32
+      ],
+      "id": "e56240b2-ae67-4cce-a7ad-7b92dca0d64b",
+      "name": "Passed HoneyPot"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": 200\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1296,
+        16
+      ],
+      "id": "4c04b61e-77bc-4131-a873-7affc14cf2b2",
+      "name": "Respond to Site"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nlet email = $('Recieve User Email').first().json.body.email\nreturn {data: email.toLowerCase().trim()};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        16
+      ],
+      "id": "41871c96-bbdf-462c-830c-6863c8cd112b",
+      "name": "Format Data"
+    },
+    {
+      "parameters": {
+        "content": "# User Signup Workflow\n\n## Security Measures\n- Rate Limiting on Frontend\n- Honeypot field for bots on frontend and n8n workflow\n- CORS enabled on n8n workflow only for specific domains\n- s\n- Google docs access is blocked by an api key\n\nThe 3 variables exposed on the frontend aren't too important - two are public posthog credentials and the other is an n8n link that's meant to be publicly consumed. \n",
+        "height": 336,
+        "width": 816,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -320
+      ],
+      "id": "e719aea2-1986-4536-b845-437db212d554",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Check if honeypot field was filled (bot detection)\nconst honeypot = $json.body.website || '';\n\nif (honeypot !== '') {\n  return {\n    json: {\n      blocked: true,\n      reason: 'Flagged as bot - honeypot is not null.'\n    }\n  };\n}\n\nreturn {\n  json: {\n    blocked: false,\n    email: $json.body.email\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        32
+      ],
+      "id": "89005f8d-fde4-4f79-b47a-cec60b2e1508",
+      "name": "Validate Honeypot"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b4f7d83b-803e-4d93-aad1-9f2a59368ceb",
+              "leftValue": "={{ $json.headers['waitlist-key'] }}",
+              "rightValue": "iujh3nbw-shallow",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        48
+      ],
+      "id": "f570dc2f-4594-4a1a-9ae4-bd09a840b2db",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        896,
+        192
+      ],
+      "id": "55ef1696-5a30-4d22-99aa-91f1a7f7f02d",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "connections": {
+    "Recieve User Email": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Email": {
+      "main": [
+        [
+          {
+            "node": "Respond to Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed HoneyPot": {
+      "main": [
+        [
+          {
+            "node": "Format Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Site": {
+      "main": [
+        [
+          {
+            "node": "Finish Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Data": {
+      "main": [
+        [
+          {
+            "node": "Store Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Honeypot": {
+      "main": [
+        [
+          {
+            "node": "Passed HoneyPot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Validate Honeypot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore Malicious Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0809ae128cac1f55ecc76b91bd1c6b18faa45c2754ffde236dccd1622ab852ea"
+  }
+}
